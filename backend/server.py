@@ -1,12 +1,11 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, UploadFile, File, Form
-from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import List, Optional
 import uuid
 import bcrypt
@@ -469,7 +468,7 @@ async def update_consultation(consultation_id: str, request: Request):
 
 @api_router.post("/ai/transcribe")
 async def transcribe_audio(request: Request, audio: UploadFile = File(...), language: str = Form("en")):
-    user = await get_current_user(request)
+    await get_current_user(request)
     try:
         from emergentintegrations.llm.openai import OpenAISpeechToText
         stt = OpenAISpeechToText(api_key=EMERGENT_LLM_KEY)
@@ -500,7 +499,7 @@ async def transcribe_audio(request: Request, audio: UploadFile = File(...), lang
 
 @api_router.post("/ai/generate-clinical-record")
 async def generate_clinical_record(request: Request):
-    user = await get_current_user(request)
+    await get_current_user(request)
     body = await request.json()
     transcript = body.get("transcript", "")
     language = body.get("language", "en")
@@ -588,7 +587,7 @@ Generate the clinical record in English. Include 3-5 differential diagnoses with
 @api_router.post("/ai/predict-disease")
 async def predict_disease(request: Request):
     """Standalone disease prediction from symptoms"""
-    user = await get_current_user(request)
+    await get_current_user(request)
     body = await request.json()
     symptoms = body.get("symptoms", "")
     patient_info = body.get("patient_info", {})
@@ -650,7 +649,7 @@ Provide 3-5 differential diagnoses with confidence scores, severity assessment, 
 @api_router.post("/ai/smart-prescription")
 async def smart_prescription_check(request: Request):
     """All-in-one smart prescription analysis: drug interactions, allergy check, dose recommendations, generic alternatives"""
-    user = await get_current_user(request)
+    await get_current_user(request)
     body = await request.json()
     medications = body.get("medications", [])
     patient_id = body.get("patient_id", "")
