@@ -86,6 +86,7 @@ export default function NewPatientScreen() {
 
           <InputField label="Phone" value={phone} onChangeText={setPhone} placeholder="+91 9876543210" icon="call" keyboardType="phone-pad" testID="patient-phone-input" />
           <InputField label="Email" value={email} onChangeText={setEmail} placeholder="patient@email.com" icon="mail" keyboardType="email-address" testID="patient-email-input" />
+          <InputField label="Weight (kg)" value={weight} onChangeText={setWeight} placeholder="70" icon="fitness" keyboardType="numeric" testID="patient-weight-input" />
 
           <Text style={styles.label}>Blood Group</Text>
           <View style={styles.chipRow}>
