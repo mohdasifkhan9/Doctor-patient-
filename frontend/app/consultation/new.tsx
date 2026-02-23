@@ -18,7 +18,6 @@ export default function NewConsultationScreen() {
   const [selectedLang, setSelectedLang] = useState('en');
   const [showLangPicker, setShowLangPicker] = useState(false);
   const [consentGiven, setConsentGiven] = useState(false);
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [transcript, setTranscript] = useState('');
@@ -29,10 +28,22 @@ export default function NewConsultationScreen() {
   const [step, setStep] = useState<'setup' | 'record' | 'review'>('setup');
   const durationInterval = useRef<any>(null);
 
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(recorder);
+
   useEffect(() => {
     fetchPatients();
-    return () => { if (durationInterval.current) clearInterval(durationInterval.current); };
+    return () => {
+      if (durationInterval.current) clearInterval(durationInterval.current);
+    };
   }, []);
+
+  // Track recording duration
+  useEffect(() => {
+    if (recorderState.isRecording) {
+      setRecordingDuration(Math.round(recorderState.durationMillis / 1000));
+    }
+  }, [recorderState.durationMillis, recorderState.isRecording]);
 
   const fetchPatients = async () => {
     try {
