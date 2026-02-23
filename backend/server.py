@@ -345,6 +345,7 @@ async def create_patient(data: PatientCreate, request: Request):
         "phone": data.phone,
         "email": data.email,
         "blood_group": data.blood_group,
+        "weight": data.weight,
         "allergies": data.allergies or [],
         "medical_history_notes": data.medical_history_notes,
         "created_at": datetime.now(timezone.utc).isoformat(),
