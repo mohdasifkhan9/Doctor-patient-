@@ -38,6 +38,7 @@ export default function NewPatientScreen() {
           name, age: parseInt(age), gender,
           phone: phone || null, email: email || null,
           blood_group: bloodGroup || null,
+          weight: weight ? parseFloat(weight) : null,
           allergies: allergies ? allergies.split(',').map(a => a.trim()) : [],
           medical_history_notes: notes || null,
         }),
