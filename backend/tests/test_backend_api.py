@@ -4,7 +4,17 @@ import os
 import uuid
 
 # Get backend URL from environment
-BASE_URL = os.environ.get('EXPO_PUBLIC_BACKEND_URL', '').rstrip('/')
+# Read from frontend/.env file since EXPO_PUBLIC_BACKEND_URL is frontend-specific
+def get_backend_url():
+    env_path = '/app/frontend/.env'
+    if os.path.exists(env_path):
+        with open(env_path, 'r') as f:
+            for line in f:
+                if line.startswith('EXPO_PUBLIC_BACKEND_URL='):
+                    return line.split('=', 1)[1].strip()
+    return 'https://doctor-voice-notes-1.preview.emergentagent.com'
+
+BASE_URL = get_backend_url()
 
 # Test data storage
 test_data = {
