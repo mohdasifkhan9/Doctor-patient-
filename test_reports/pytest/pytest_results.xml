@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="7" tests="10" time="0.135" timestamp="2026-02-23T05:24:05.394909+00:00" hostname="agent-env-617f501c-31df-4e73-9f45-14e8ff70e4a9"><testcase classname="tests.test_backend_api.TestHealthAndAuth" name="test_health_check" time="0.001"><failure message="requests.exceptions.MissingSchema: Invalid URL '/api/': No scheme supplied. Perhaps you meant https:///api/?">tests/test_backend_api.py:22: in test_health_check
+    response = api_client.get(f"{BASE_URL}/api/")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:602: in get
+    return self.request("GET", url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:575: in request
+    prep = self.prepare_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:484: in prepare_request
+    p.prepare(
+/root/.venv/lib/python3.11/site-packages/requests/models.py:367: in prepare
+    self.prepare_url(url, params)
+/root/.venv/lib/python3.11/site-packages/requests/models.py:438: in prepare_url
+    raise MissingSchema(
+E   requests.exceptions.MissingSchema: Invalid URL '/api/': No scheme supplied. Perhaps you meant https:///api/?</failure></testcase><testcase classname="tests.test_backend_api.TestHealthAndAuth" name="test_user_registration" time="0.001"><failure message="requests.exceptions.MissingSchema: Invalid URL '/api/auth/register': No scheme supplied. Perhaps you meant https:///api/auth/register?">tests/test_backend_api.py:40: in test_user_registration
+    response = api_client.post(f"{BASE_URL}/api/auth/register", json=payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:637: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:575: in request
+    prep = self.prepare_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:484: in prepare_request
+    p.prepare(
+/root/.venv/lib/python3.11/site-packages/requests/models.py:367: in prepare
+    self.prepare_url(url, params)
+/root/.venv/lib/python3.11/site-packages/requests/models.py:438: in prepare_url
+    raise MissingSchema(
+E   requests.exceptions.MissingSchema: Invalid URL '/api/auth/register': No scheme supplied. Perhaps you meant https:///api/auth/register?</failure></testcase><testcase classname="tests.test_backend_api.TestHealthAndAuth" name="test_user_login_existing" time="0.001"><failure message="requests.exceptions.MissingSchema: Invalid URL '/api/auth/login': No scheme supplied. Perhaps you meant https:///api/auth/login?">tests/test_backend_api.py:60: in test_user_login_existing
+    response = api_client.post(f"{BASE_URL}/api/auth/login", json=payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:637: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:575: in request
+    prep = self.prepare_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/sessions.py:484: in prepare_request
+    p.prepare(
+/root/.venv/lib/python3.11/site-packages/requests/models.py:367: in prepare
+    self.prepare_url(url, params)
+/root/.venv/lib/python3.11/site-packages/requests/models.py:438: in prepare_url
+    raise MissingSchema(
+E   requests.exceptions.MissingSchema: Invalid URL '/api/auth/login': No scheme supplied. Perhaps you meant https:///api/auth/login?</failure></testcase><testcase classname="tests.test_backend_api.TestHealthAndAuth" name="test_auth_me_endpoint" time="0.000"><skipped type="pytest.skip" message="No token available from registration">/app/backend/tests/test_backend_api.py:83: No token available from registration</skipped></testcase><testcase classname="tests.test_backend_api.TestPatientCRUD" name="test_create_patient" time="0.000"><skipped type="pytest.skip" message="No token available">/app/backend/tests/test_backend_api.py:103: No token available</skipped></testcase><testcase classname="tests.test_backend_api.TestPatientCRUD" name="test_list_patients" time="0.000"><skipped type="pytest.skip" message="No token available">/app/backend/tests/test_backend_api.py:141: No token available</skipped></testcase><testcase classname="tests.test_backend_api.TestConsultationAndDashboard" name="test_dashboard_stats" time="0.000"><skipped type="pytest.skip" message="No token available">/app/backend/tests/test_backend_api.py:158: No token available</skipped></testcase><testcase classname="tests.test_backend_api.TestConsultationAndDashboard" name="test_create_consultation" time="0.000"><skipped type="pytest.skip" message="No token or patient_id available">/app/backend/tests/test_backend_api.py:176: No token or patient_id available</skipped></testcase><testcase classname="tests.test_backend_api.TestConsultationAndDashboard" name="test_list_consultations" time="0.000"><skipped type="pytest.skip" message="No token available">/app/backend/tests/test_backend_api.py:200: No token available</skipped></testcase><testcase classname="tests.test_backend_api.TestCleanup" name="test_cleanup_patient" time="0.000"><skipped type="pytest.skip" message="No cleanup needed">/app/backend/tests/test_backend_api.py:217: No cleanup needed</skipped></testcase></testsuite></testsuites>
