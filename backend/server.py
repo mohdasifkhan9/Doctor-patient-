@@ -65,6 +65,7 @@ class PatientCreate(BaseModel):
     phone: Optional[str] = None
     email: Optional[str] = None
     blood_group: Optional[str] = None
+    weight: Optional[float] = None
     allergies: Optional[List[str]] = []
     medical_history_notes: Optional[str] = None
 
