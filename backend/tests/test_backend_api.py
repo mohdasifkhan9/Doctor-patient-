@@ -107,8 +107,8 @@ class TestHealthAndAuth:
 class TestPatientCRUD:
     """Patient CRUD operations tests"""
 
-    def test_create_patient(self, api_client):
-        """Test patient creation and verify persistence"""
+    def test_create_patient_with_weight(self, api_client):
+        """Test patient creation with weight field and verify persistence"""
         if not test_data['token']:
             pytest.skip("No token available")
         
@@ -119,8 +119,9 @@ class TestPatientCRUD:
             "gender": "Male",
             "phone": "+91 9876543210",
             "blood_group": "O+",
-            "allergies": ["Penicillin"],
-            "medical_history_notes": "Test patient for automated testing"
+            "weight": 70.5,
+            "allergies": ["Penicillin", "Sulfa drugs"],
+            "medical_history_notes": "Test patient for automated testing - diabetes, hypertension"
         }
         
         # Create patient
@@ -131,10 +132,12 @@ class TestPatientCRUD:
         assert created_patient["name"] == payload["name"]
         assert created_patient["age"] == payload["age"]
         assert created_patient["gender"] == payload["gender"]
+        assert created_patient["weight"] == payload["weight"], "Weight field not returned"
+        assert created_patient["allergies"] == payload["allergies"]
         assert "patient_id" in created_patient
         
         test_data['patient_id'] = created_patient['patient_id']
-        print(f"✓ Patient created: {created_patient['name']} (ID: {created_patient['patient_id']})")
+        print(f"✓ Patient created with weight: {created_patient['name']} (ID: {created_patient['patient_id']}, Weight: {created_patient['weight']}kg)")
         
         # Verify persistence with GET
         get_response = api_client.get(f"{BASE_URL}/api/patients/{created_patient['patient_id']}", headers=headers)
@@ -143,7 +146,8 @@ class TestPatientCRUD:
         fetched_patient = get_response.json()
         assert fetched_patient['patient_id'] == created_patient['patient_id']
         assert fetched_patient['name'] == payload['name']
-        print(f"✓ Patient persistence verified: {fetched_patient['name']}")
+        assert fetched_patient['weight'] == payload['weight'], "Weight not persisted"
+        print(f"✓ Patient persistence verified: {fetched_patient['name']} with weight {fetched_patient['weight']}kg")
 
     def test_list_patients(self, api_client):
         """Test listing patients"""
@@ -216,6 +220,178 @@ class TestConsultationAndDashboard:
         consultations = response.json()
         assert isinstance(consultations, list)
         print(f"✓ Consultation list retrieved: {len(consultations)} consultations")
+
+
+class TestAIEndpoints:
+    """AI feature endpoint tests - NEW FEATURES"""
+
+    def test_predict_disease(self, api_client):
+        """Test POST /api/ai/predict-disease endpoint"""
+        if not test_data['token'] or not test_data['patient_id']:
+            pytest.skip("No token or patient_id available")
+        
+        headers = {"Authorization": f"Bearer {test_data['token']}"}
+        payload = {
+            "symptoms": "Patient complains of fever (102F), severe headache, body aches, and fatigue for 3 days. Also experiencing chills and loss of appetite.",
+            "patient_info": {
+                "age": 35,
+                "gender": "Male",
+                "allergies": ["Penicillin"],
+                "medical_history_notes": "diabetes, hypertension"
+            }
+        }
+        
+        response = api_client.post(f"{BASE_URL}/api/ai/predict-disease", json=payload, headers=headers)
+        assert response.status_code == 200, f"Disease prediction failed: {response.text}"
+        
+        data = response.json()
+        # Validate structure
+        assert "predicted_conditions" in data, "predicted_conditions missing"
+        assert "severity" in data, "severity missing"
+        assert "severity_reasoning" in data, "severity_reasoning missing"
+        assert "red_flags" in data, "red_flags missing"
+        
+        # Validate predicted_conditions
+        assert isinstance(data["predicted_conditions"], list), "predicted_conditions should be list"
+        if len(data["predicted_conditions"]) > 0:
+            condition = data["predicted_conditions"][0]
+            assert "condition" in condition
+            assert "confidence" in condition
+            assert "reasoning" in condition
+            assert isinstance(condition["confidence"], (int, float))
+            print(f"✓ Disease prediction passed: {len(data['predicted_conditions'])} conditions predicted")
+            print(f"  Top condition: {condition['condition']} ({condition['confidence']}% confidence)")
+        
+        # Validate severity
+        assert data["severity"] in ["mild", "moderate", "severe", "emergency"], f"Invalid severity: {data['severity']}"
+        print(f"  Severity: {data['severity']}")
+        
+        # Validate red_flags
+        assert isinstance(data["red_flags"], list)
+        if len(data["red_flags"]) > 0:
+            print(f"  Red flags detected: {len(data['red_flags'])}")
+
+    def test_smart_prescription_check(self, api_client):
+        """Test POST /api/ai/smart-prescription endpoint"""
+        if not test_data['token'] or not test_data['patient_id']:
+            pytest.skip("No token or patient_id available")
+        
+        headers = {"Authorization": f"Bearer {test_data['token']}"}
+        payload = {
+            "medications": [
+                {"medication": "Amoxicillin", "dosage": "500mg", "frequency": "3 times daily", "duration": "7 days"},
+                {"medication": "Ibuprofen", "dosage": "400mg", "frequency": "as needed", "duration": "5 days"},
+                {"medication": "Metformin", "dosage": "500mg", "frequency": "twice daily", "duration": "ongoing"}
+            ],
+            "patient_id": test_data['patient_id']
+        }
+        
+        response = api_client.post(f"{BASE_URL}/api/ai/smart-prescription", json=payload, headers=headers)
+        assert response.status_code == 200, f"Smart prescription check failed: {response.text}"
+        
+        data = response.json()
+        # Validate structure
+        assert "drug_interactions" in data
+        assert "allergy_alerts" in data
+        assert "dose_recommendations" in data
+        assert "generic_alternatives" in data
+        assert "overall_safety_score" in data
+        
+        # Validate types
+        assert isinstance(data["drug_interactions"], list)
+        assert isinstance(data["allergy_alerts"], list)
+        assert isinstance(data["dose_recommendations"], list)
+        assert isinstance(data["generic_alternatives"], list)
+        
+        print(f"✓ Smart prescription check passed:")
+        print(f"  Safety Score: {data['overall_safety_score']}/100")
+        print(f"  Drug interactions: {len(data['drug_interactions'])}")
+        print(f"  Allergy alerts: {len(data['allergy_alerts'])}")
+        print(f"  Dose recommendations: {len(data['dose_recommendations'])}")
+        print(f"  Generic alternatives: {len(data['generic_alternatives'])}")
+        
+        # Check for allergy alerts (Penicillin allergy should trigger with Amoxicillin)
+        if len(data["allergy_alerts"]) > 0:
+            alert = data["allergy_alerts"][0]
+            assert "medication" in alert
+            assert "allergen" in alert
+            assert "severity" in alert
+            print(f"  ⚠ Allergy detected: {alert['medication']} matches {alert['allergen']}")
+
+    def test_enhanced_clinical_record_generation(self, api_client):
+        """Test enhanced POST /api/ai/generate-clinical-record with differential diagnoses, severity, red flags"""
+        if not test_data['token']:
+            pytest.skip("No token available")
+        
+        headers = {"Authorization": f"Bearer {test_data['token']}"}
+        payload = {
+            "transcript": """Doctor: Hello, what brings you in today?
+Patient: I've been having severe chest pain for the past 2 hours. It feels like pressure and tightness.
+Doctor: Where exactly is the pain?
+Patient: In the center of my chest, and it's radiating to my left arm.
+Doctor: Any shortness of breath, sweating, or nausea?
+Patient: Yes, I'm sweating a lot and feeling nauseous. I also feel dizzy.
+Doctor: Any history of heart disease or high blood pressure?
+Patient: My father had a heart attack at 55. I have been diagnosed with high blood pressure but haven't been taking my medication regularly.
+Doctor: Are you experiencing any difficulty breathing?
+Patient: Yes, a bit. It's hard to catch my breath.""",
+            "language": "en",
+            "patient_info": {
+                "name": "TEST_Patient_John_Doe",
+                "age": 35,
+                "gender": "Male",
+                "blood_group": "O+",
+                "allergies": ["Penicillin"]
+            }
+        }
+        
+        response = api_client.post(f"{BASE_URL}/api/ai/generate-clinical-record", json=payload, headers=headers)
+        assert response.status_code == 200, f"Clinical record generation failed: {response.text}"
+        
+        data = response.json()
+        assert "clinical_record" in data
+        
+        cr = data["clinical_record"]
+        # Validate basic fields
+        assert "chief_complaint" in cr
+        assert "diagnosis" in cr
+        
+        # Validate NEW fields
+        assert "differential_diagnoses" in cr, "differential_diagnoses missing"
+        assert "severity" in cr, "severity missing"
+        assert "severity_reasoning" in cr, "severity_reasoning missing"
+        assert "red_flags" in cr, "red_flags missing"
+        
+        # Validate differential_diagnoses structure
+        assert isinstance(cr["differential_diagnoses"], list)
+        assert len(cr["differential_diagnoses"]) >= 3, "Should have at least 3 differential diagnoses"
+        
+        for dx in cr["differential_diagnoses"]:
+            assert "condition" in dx
+            assert "confidence" in dx
+            assert "reasoning" in dx
+            assert isinstance(dx["confidence"], (int, float))
+            assert 0 <= dx["confidence"] <= 100
+        
+        print(f"✓ Enhanced clinical record generated:")
+        print(f"  Chief Complaint: {cr['chief_complaint'][:50]}...")
+        print(f"  Differential Diagnoses: {len(cr['differential_diagnoses'])}")
+        for i, dx in enumerate(cr['differential_diagnoses'][:3], 1):
+            print(f"    {i}. {dx['condition']} ({dx['confidence']}%)")
+        
+        # Validate severity
+        assert cr["severity"] in ["mild", "moderate", "severe", "emergency"], f"Invalid severity: {cr['severity']}"
+        print(f"  Severity: {cr['severity']}")
+        print(f"  Severity Reasoning: {cr['severity_reasoning'][:80]}...")
+        
+        # Validate red_flags (should have red flags for chest pain case)
+        assert isinstance(cr["red_flags"], list)
+        print(f"  Red Flags: {len(cr['red_flags'])}")
+        if len(cr["red_flags"]) > 0:
+            for flag in cr["red_flags"]:
+                assert "flag" in flag
+                assert "urgency" in flag
+                print(f"    ⚠ {flag['flag']} (Urgency: {flag['urgency']})")
 
 
 class TestCleanup:
