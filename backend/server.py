@@ -601,9 +601,9 @@ async def generate_prescription(request: Request):
 
 @api_router.get("/prescriptions/{prescription_id}")
 async def get_prescription(prescription_id: str, request: Request):
-    user = await get_current_user(request)
+    current_user = await get_current_user(request)
     rx = await db.prescriptions.find_one(
-        {"prescription_id": prescription_id, "doctor_id": user["user_id"]}, {"_id": 0}
+        {"prescription_id": prescription_id, "doctor_id": current_user["user_id"]}, {"_id": 0}
     )
     if not rx:
         raise HTTPException(status_code=404, detail="Prescription not found")
