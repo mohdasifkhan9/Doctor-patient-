@@ -26,7 +26,7 @@ MediScribe AI is a multilingual AI-powered healthcare mobile app that records do
 - Pull-to-refresh support
 
 ### Patient Management
-- Create patients with: name, age, gender, phone, email, blood group, allergies, medical history
+- Create patients with: name, age, gender, phone, email, blood group, weight, allergies, medical history
 - Patient list with search functionality
 - Patient detail view with consultation history
 - Gender selection chips, blood group chips
@@ -35,16 +35,30 @@ MediScribe AI is a multilingual AI-powered healthcare mobile app that records do
 1. **Setup**: Select patient, choose language (12 Indian languages), give consent
 2. **Record**: Real-time audio recording with duration display
 3. **Transcribe**: AI-powered transcription via OpenAI Whisper
-4. **Generate**: GPT-5.2 generates structured clinical record:
-   - Chief Complaint
-   - History of Present Illness
-   - Past Medical History
-   - Examination Findings
-   - Diagnosis
-   - Prescription (medications, dosage, frequency, duration)
+4. **Generate**: GPT-5.2 generates structured clinical record with:
+   - Chief Complaint, HPI, PMH, Examination Findings
+   - Primary Diagnosis
+   - **3-5 Differential Diagnoses** with confidence scores, reasoning, ICD codes
+   - **Severity Assessment** (mild/moderate/severe/emergency) with reasoning
+   - **Red Flag Alerts** with urgency levels (immediate/urgent/monitor)
+   - Prescription with medications, dosage, frequency, duration
    - Follow-up recommendations
-   - Additional notes
-5. **Review**: View and validate the generated clinical record
+5. **Review**: View clinical record with selectable differential diagnoses, severity banner, and red flag alerts
+
+### AI Disease Prediction
+- POST /api/ai/predict-disease - Standalone disease prediction from symptoms
+- Returns 3-5 differential diagnoses with confidence percentages
+- Severity assessment with reasoning
+- Red flag alerts with urgency and recommended actions
+- Recommended diagnostic tests
+
+### Smart Prescription Tools
+- POST /api/ai/smart-prescription - Comprehensive prescription safety analysis
+- **Drug Interaction Checking**: Detects interactions between all prescribed medications with severity levels
+- **Allergy Detection**: Cross-references medications against patient's known allergies (e.g., catches Penicillin allergy vs Amoxicillin)
+- **AI Dose Recommendations**: Based on patient age, weight, and medical history
+- **Generic Medicine Alternatives**: Suggests cost-effective generic equivalents with estimated savings
+- Overall safety score (0-100)
 
 ### Digital Prescriptions
 - Auto-generated from clinical records
