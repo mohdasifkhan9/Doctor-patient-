@@ -75,24 +75,15 @@ export default function NewConsultationScreen() {
 
   const startRecording = async () => {
     try {
-      const permission = await Audio.requestPermissionsAsync();
+      const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
         Alert.alert('Permission Required', 'Microphone access is needed to record consultations');
         return;
       }
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
-      const { recording: newRecording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY
-      );
-      setRecording(newRecording);
+      await recorder.prepareToRecordAsync();
+      recorder.record();
       setIsRecording(true);
       setRecordingDuration(0);
-      durationInterval.current = setInterval(() => {
-        setRecordingDuration(prev => prev + 1);
-      }, 1000);
     } catch (e) {
       Alert.alert('Error', 'Failed to start recording');
       console.error(e);
@@ -100,19 +91,16 @@ export default function NewConsultationScreen() {
   };
 
   const stopRecording = async () => {
-    if (!recording) return;
     try {
-      clearInterval(durationInterval.current);
+      await recorder.stop();
       setIsRecording(false);
-      await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
-      setRecording(null);
-
+      const uri = recorder.uri;
       if (uri) {
         await transcribeAudio(uri);
       }
     } catch (e) {
       console.error('Stop recording error:', e);
+      setIsRecording(false);
     }
   };
 
