@@ -383,7 +383,8 @@ async def update_patient(patient_id: str, data: PatientCreate, request: Request)
         {"$set": {
             "name": data.name, "age": data.age, "gender": data.gender,
             "phone": data.phone, "email": data.email,
-            "blood_group": data.blood_group, "allergies": data.allergies or [],
+            "blood_group": data.blood_group, "weight": data.weight,
+            "allergies": data.allergies or [],
             "medical_history_notes": data.medical_history_notes
         }}
     )
