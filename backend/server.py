@@ -574,11 +574,163 @@ Generate the clinical record in English. Include 3-5 differential diagnoses with
             "chief_complaint": "Unable to parse - please review transcript",
             "history_of_present_illness": transcript[:500],
             "past_medical_history": "", "examination_findings": "",
-            "diagnosis": "", "prescription": [], "follow_up": "", "additional_notes": ""
+            "diagnosis": "", "differential_diagnoses": [],
+            "severity": "moderate", "severity_reasoning": "Unable to assess - review required",
+            "red_flags": [], "prescription": [], "follow_up": "", "additional_notes": ""
         }}
     except Exception as e:
         logger.error(f"Clinical record generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Generation failed: {str(e)}")
+
+@api_router.post("/ai/predict-disease")
+async def predict_disease(request: Request):
+    """Standalone disease prediction from symptoms"""
+    user = await get_current_user(request)
+    body = await request.json()
+    symptoms = body.get("symptoms", "")
+    patient_info = body.get("patient_info", {})
+
+    if not symptoms:
+        raise HTTPException(status_code=400, detail="Symptoms are required")
+
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"predict_{uuid.uuid4().hex[:8]}",
+            system_message="""You are an expert medical diagnostician. Given symptoms and patient information, predict possible diseases with differential diagnoses, severity assessment, and red flag detection.
+
+Return ONLY valid JSON:
+{
+    "predicted_conditions": [
+        {"condition": "name", "confidence": 85, "reasoning": "why this is likely", "icd_code": "code if known"},
+        {"condition": "name", "confidence": 60, "reasoning": "why this is possible", "icd_code": "code if known"},
+        {"condition": "name", "confidence": 40, "reasoning": "why to consider", "icd_code": "code if known"}
+    ],
+    "severity": "mild|moderate|severe|emergency",
+    "severity_reasoning": "explanation",
+    "red_flags": [
+        {"flag": "critical finding description", "urgency": "immediate|urgent|monitor", "action": "recommended action"}
+    ],
+    "recommended_tests": ["test1", "test2"],
+    "immediate_actions": "what to do right now if any"
+}
+
+Provide 3-5 differential diagnoses. Be medically accurate."""
+        ).with_model("openai", "gpt-5.2")
+
+        patient_context = ""
+        if patient_info:
+            patient_context = f"Patient: Age {patient_info.get('age', 'N/A')}, Gender: {patient_info.get('gender', 'N/A')}, Allergies: {', '.join(patient_info.get('allergies', []))}, History: {patient_info.get('medical_history_notes', 'N/A')}"
+
+        prompt = f"""Predict possible diseases based on these symptoms:
+
+Symptoms: {symptoms}
+{patient_context}
+
+Provide 3-5 differential diagnoses with confidence scores, severity assessment, and any red flags. Return ONLY JSON."""
+
+        response = await chat.send_message(UserMessage(text=prompt))
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+
+        prediction = json.loads(response_text)
+        return prediction
+    except json.JSONDecodeError:
+        return {"predicted_conditions": [], "severity": "moderate", "severity_reasoning": "Unable to parse", "red_flags": [], "recommended_tests": [], "immediate_actions": ""}
+    except Exception as e:
+        logger.error(f"Disease prediction error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
+
+@api_router.post("/ai/smart-prescription")
+async def smart_prescription_check(request: Request):
+    """All-in-one smart prescription analysis: drug interactions, allergy check, dose recommendations, generic alternatives"""
+    user = await get_current_user(request)
+    body = await request.json()
+    medications = body.get("medications", [])
+    patient_id = body.get("patient_id", "")
+    patient_info = body.get("patient_info", {})
+
+    if not medications:
+        raise HTTPException(status_code=400, detail="Medications are required")
+
+    # Get patient data for allergy checking
+    if patient_id and not patient_info:
+        patient = await db.patients.find_one({"patient_id": patient_id}, {"_id": 0})
+        if patient:
+            patient_info = patient
+
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"smartrx_{uuid.uuid4().hex[:8]}",
+            system_message="""You are an expert clinical pharmacologist. Analyze prescribed medications for a patient and provide comprehensive safety checks.
+
+Return ONLY valid JSON:
+{
+    "drug_interactions": [
+        {"drug1": "name", "drug2": "name", "severity": "mild|moderate|severe|contraindicated", "description": "interaction detail", "recommendation": "what to do"}
+    ],
+    "allergy_alerts": [
+        {"medication": "name", "allergen": "matching allergen", "severity": "mild|moderate|severe|life-threatening", "recommendation": "alternative or action"}
+    ],
+    "dose_recommendations": [
+        {"medication": "name", "current_dose": "as prescribed", "recommended_dose": "based on age/weight", "adjustment_reason": "why adjust if needed", "is_appropriate": true}
+    ],
+    "generic_alternatives": [
+        {"brand_medication": "original name", "generic_name": "generic equivalent", "estimated_savings": "percentage or description", "bioequivalent": true}
+    ],
+    "overall_safety_score": 85,
+    "warnings": ["any additional warnings"],
+    "notes": "general prescription notes"
+}
+
+Be medically accurate. Flag any dangerous combinations. Consider patient age, weight, allergies, and existing conditions."""
+        ).with_model("openai", "gpt-5.2")
+
+        med_list = "\n".join([f"- {m.get('medication', m.get('name', 'Unknown'))}: {m.get('dosage', 'N/A')}, {m.get('frequency', 'N/A')}, {m.get('duration', 'N/A')}" for m in medications])
+
+        patient_context = ""
+        if patient_info:
+            patient_context = f"""
+Patient: {patient_info.get('name', 'N/A')}
+Age: {patient_info.get('age', 'N/A')} years
+Gender: {patient_info.get('gender', 'N/A')}
+Weight: {patient_info.get('weight', 'N/A')} kg
+Blood Group: {patient_info.get('blood_group', 'N/A')}
+Known Allergies: {', '.join(patient_info.get('allergies', [])) or 'None reported'}
+Medical History: {patient_info.get('medical_history_notes', 'None')}"""
+
+        prompt = f"""Analyze this prescription for safety:
+
+Medications:
+{med_list}
+{patient_context}
+
+Check for:
+1. Drug-drug interactions between all prescribed medications
+2. Allergy conflicts with the patient's known allergies
+3. Dose appropriateness for the patient's age and weight
+4. Generic alternatives for cost savings
+
+Return ONLY the JSON object."""
+
+        response = await chat.send_message(UserMessage(text=prompt))
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+
+        result = json.loads(response_text)
+        return result
+    except json.JSONDecodeError:
+        return {"drug_interactions": [], "allergy_alerts": [], "dose_recommendations": [], "generic_alternatives": [], "overall_safety_score": 0, "warnings": ["Unable to analyze - please review manually"], "notes": ""}
+    except Exception as e:
+        logger.error(f"Smart prescription error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
 @api_router.post("/ai/generate-prescription")
 async def generate_prescription(request: Request):
