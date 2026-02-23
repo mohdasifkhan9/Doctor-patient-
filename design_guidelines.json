@@ -1,0 +1,225 @@
+{
+  "brand_identity": {
+    "name": "MediScribe AI",
+    "tone": "Professional, Trustworthy, Efficient, Empathetic",
+    "primary_audience": "Doctors and Patients in India",
+    "language_support": "Multilingual (12 Indian Languages)",
+    "theme_mode": "Light (Primary), with High Contrast support"
+  },
+  "typography": {
+    "font_family": {
+      "heading": "System",
+      "body": "System",
+      "monospace": "System"
+    },
+    "weights": {
+      "regular": "400",
+      "medium": "500",
+      "semibold": "600",
+      "bold": "700"
+    },
+    "sizes": {
+      "xs": 12,
+      "sm": 14,
+      "base": 16,
+      "lg": 18,
+      "xl": 20,
+      "2xl": 24,
+      "3xl": 30,
+      "4xl": 36
+    },
+    "line_heights": {
+      "tight": 1.25,
+      "snug": 1.375,
+      "normal": 1.5,
+      "relaxed": 1.625
+    }
+  },
+  "colors": {
+    "primary": {
+      "main": "#0284c7",
+      "light": "#38bdf8",
+      "dark": "#0369a1",
+      "contrast": "#ffffff"
+    },
+    "secondary": {
+      "main": "#64748b",
+      "light": "#94a3b8",
+      "dark": "#334155",
+      "contrast": "#ffffff"
+    },
+    "background": {
+      "default": "#f8fafc",
+      "paper": "#ffffff",
+      "subtle": "#f1f5f9"
+    },
+    "text": {
+      "primary": "#0f172a",
+      "secondary": "#475569",
+      "tertiary": "#94a3b8",
+      "inverse": "#ffffff"
+    },
+    "status": {
+      "success": "#10b981",
+      "warning": "#f59e0b",
+      "error": "#ef4444",
+      "info": "#3b82f6"
+    },
+    "border": {
+      "light": "#e2e8f0",
+      "medium": "#cbd5e1"
+    }
+  },
+  "spacing": {
+    "xs": 4,
+    "s": 8,
+    "m": 12,
+    "l": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "layout": {
+    "radius": {
+      "s": 6,
+      "m": 8,
+      "l": 12,
+      "xl": 16,
+      "full": 9999
+    },
+    "shadows": {
+      "sm": {
+        "shadowColor": "#000",
+        "shadowOffset": { "width": 0, "height": 1 },
+        "shadowOpacity": 0.05,
+        "shadowRadius": 2,
+        "elevation": 2
+      },
+      "md": {
+        "shadowColor": "#000",
+        "shadowOffset": { "width": 0, "height": 4 },
+        "shadowOpacity": 0.1,
+        "shadowRadius": 6,
+        "elevation": 4
+      }
+    }
+  },
+  "assets": {
+    "images": {
+      "doctor_hero": "https://images.pexels.com/photos/5234464/pexels-photo-5234464.jpeg",
+      "consultation_scene": "https://images.pexels.com/photos/7578808/pexels-photo-7578808.jpeg",
+      "medical_bg_abstract": "https://images.unsplash.com/photo-1643509324658-a75c1e05f261",
+      "login_bg": "https://images.unsplash.com/photo-1551148552-b631bbe476b2"
+    },
+    "icons": {
+      "library": "@expo/vector-icons",
+      "preferred_set": "Ionicons"
+    }
+  },
+  "components": {
+    "button": {
+      "primary": {
+        "backgroundColor": "#0284c7",
+        "borderRadius": 12,
+        "paddingVertical": 16,
+        "paddingHorizontal": 24,
+        "alignItems": "center"
+      },
+      "primary_text": {
+        "color": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": "600"
+      },
+      "secondary": {
+        "backgroundColor": "#f1f5f9",
+        "borderRadius": 12,
+        "paddingVertical": 16,
+        "paddingHorizontal": 24,
+        "alignItems": "center"
+      },
+      "secondary_text": {
+        "color": "#334155",
+        "fontSize": 16,
+        "fontWeight": "600"
+      },
+      "outline": {
+        "backgroundColor": "transparent",
+        "borderWidth": 1,
+        "borderColor": "#cbd5e1",
+        "borderRadius": 12,
+        "paddingVertical": 15,
+        "paddingHorizontal": 24,
+        "alignItems": "center"
+      },
+      "outline_text": {
+        "color": "#475569",
+        "fontSize": 16,
+        "fontWeight": "600"
+      }
+    },
+    "card": {
+      "container": {
+        "backgroundColor": "#ffffff",
+        "borderRadius": 16,
+        "padding": 16,
+        "marginVertical": 8,
+        "shadowColor": "#000",
+        "shadowOffset": { "width": 0, "height": 2 },
+        "shadowOpacity": 0.05,
+        "shadowRadius": 4,
+        "elevation": 3,
+        "borderWidth": 1,
+        "borderColor": "#f1f5f9"
+      },
+      "header": {
+        "flexDirection": "row",
+        "justifyContent": "space-between",
+        "alignItems": "center",
+        "marginBottom": 12
+      }
+    },
+    "input": {
+      "container": {
+        "marginBottom": 16
+      },
+      "label": {
+        "fontSize": 14,
+        "fontWeight": "500",
+        "color": "#475569",
+        "marginBottom": 6
+      },
+      "field": {
+        "backgroundColor": "#ffffff",
+        "borderWidth": 1,
+        "borderColor": "#cbd5e1",
+        "borderRadius": 8,
+        "padding": 12,
+        "fontSize": 16,
+        "color": "#0f172a"
+      }
+    }
+  },
+  "universal_guidelines": {
+    "tech_stack": "React Native Expo",
+    "styling_approach": "StyleSheet.create with constants from this JSON",
+    "safe_area": "Always wrap screen content in SafeAreaView (from react-native-safe-area-context)",
+    "scroll_view": "Use ScrollView with contentContainerStyle={{ flexGrow: 1 }} for all scrollable screens",
+    "keyboard_avoiding": "Wrap forms in KeyboardAvoidingView (behavior='padding' on iOS, 'height' on Android)",
+    "touchable": "Use TouchableOpacity with activeOpacity={0.7} for interactions",
+    "icons": "Use Ionicons from @expo/vector-icons. Size 24px is standard.",
+    "accessibility": "Add accessibilityLabel and accessibilityRole to all interactive elements.",
+    "testing": "Add testID prop to all interactive elements for automation."
+  },
+  "instructions_to_main_agent": [
+    "You are building a React Native Expo app. Do NOT use HTML tags (div, span). Use View, Text, Image, TouchableOpacity.",
+    "Do NOT use Tailwind classes (className='...'). Use the `styles` object defined with `StyleSheet.create`.",
+    "Use the colors and spacing defined in this JSON.",
+    "For the Doctor Dashboard, use a 'Bento Grid' style layout with summary cards.",
+    "For the Record Consultation screen, prioritize the Microphone button size and visibility.",
+    "Ensure all text is legible (minimum 14px for body, 16px for inputs).",
+    "Use the provided image URLs for placeholders.",
+    "Implement a 'Medical Blue' theme that builds trust.",
+    "Avoid using pure black (#000000); use Slate 900 (#0f172a) instead.",
+    "Keep the UI 'Airy' - use padding: 16 or 24 for main containers."
+  ]
+}
