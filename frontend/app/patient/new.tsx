@@ -17,6 +17,7 @@ export default function NewPatientScreen() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [bloodGroup, setBloodGroup] = useState('');
+  const [weight, setWeight] = useState('');
   const [allergies, setAllergies] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
