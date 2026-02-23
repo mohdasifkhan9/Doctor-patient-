@@ -512,7 +512,7 @@ async def generate_clinical_record(request: Request):
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"clinical_{uuid.uuid4().hex[:8]}",
-            system_message="""You are an expert medical AI assistant. Analyze the doctor-patient conversation transcript and generate a structured clinical record in JSON format. Be thorough and accurate.
+            system_message="""You are an expert medical AI assistant and diagnostician. Analyze the doctor-patient conversation transcript and generate a comprehensive structured clinical record with disease prediction, differential diagnoses, severity assessment, and red flag detection.
 
 Return ONLY valid JSON with this exact structure:
 {
@@ -520,27 +520,44 @@ Return ONLY valid JSON with this exact structure:
     "history_of_present_illness": "detailed HPI",
     "past_medical_history": "relevant PMH",
     "examination_findings": "any findings mentioned",
-    "diagnosis": "primary diagnosis and differentials",
+    "diagnosis": "primary diagnosis",
+    "differential_diagnoses": [
+        {"condition": "name", "confidence": 85, "reasoning": "brief reason"},
+        {"condition": "name", "confidence": 60, "reasoning": "brief reason"},
+        {"condition": "name", "confidence": 40, "reasoning": "brief reason"}
+    ],
+    "severity": "mild|moderate|severe|emergency",
+    "severity_reasoning": "brief explanation of severity assessment",
+    "red_flags": [
+        {"flag": "description of critical finding", "urgency": "immediate|urgent|monitor"}
+    ],
     "prescription": [
         {"medication": "name", "dosage": "amount", "frequency": "timing", "duration": "days/weeks"}
     ],
     "follow_up": "follow-up recommendations",
     "additional_notes": "any other relevant information"
-}"""
+}
+
+IMPORTANT RULES:
+- Provide 3-5 differential diagnoses ranked by confidence (0-100%)
+- Severity MUST be one of: mild, moderate, severe, emergency
+- Red flags should highlight any critical symptoms that need immediate attention (e.g., chest pain, severe headache, high fever, breathing difficulty)
+- If no red flags found, return empty array
+- Be medically accurate and evidence-based"""
         ).with_model("openai", "gpt-5.2")
 
         patient_context = ""
         if patient_info:
             patient_context = f"\nPatient Info: Name: {patient_info.get('name', 'N/A')}, Age: {patient_info.get('age', 'N/A')}, Gender: {patient_info.get('gender', 'N/A')}, Blood Group: {patient_info.get('blood_group', 'N/A')}, Known Allergies: {', '.join(patient_info.get('allergies', []))}\n"
 
-        prompt = f"""Analyze this doctor-patient conversation and generate a structured clinical record.
+        prompt = f"""Analyze this doctor-patient conversation and generate a comprehensive clinical record with disease prediction, differential diagnoses, severity assessment, and red flag detection.
 
 Language of conversation: {language}
 {patient_context}
 Transcript:
 {transcript}
 
-Generate the clinical record in English. Return ONLY the JSON object, no markdown formatting."""
+Generate the clinical record in English. Include 3-5 differential diagnoses with confidence scores, severity level, and any red flags. Return ONLY the JSON object, no markdown formatting."""
 
         response = await chat.send_message(UserMessage(text=prompt))
 
